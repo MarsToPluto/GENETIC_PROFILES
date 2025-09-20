@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Gene Pigmentation Simulator</title>
+    <!-- ADD CHART.JS LIBRARY -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: system-ui, sans-serif; background-color: #f8f9fa; color: #212529; padding: 20px; }
+        .container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: auto; max-width: 900px; }
+        h1, h2 { text-align: center; color: #343a40; }
+        .form-section, .result-section { margin-bottom: 25px; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px; }
+        .parent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .gene-input { margin-bottom: 15px; }
+        label { display: block; font-weight: 500; margin-bottom: 5px; }
+        select { width: 100%; padding: 8px; font-size: 16px; border-radius: 5px; border: 1px solid #ced4da; }
+        button { width: 100%; padding: 12px; font-size: 18px; color: #fff; background-color: #007bff; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Multi-Gene Pigmentation Simulator</h1>
+        <form action="/simulate" method="POST">
+            <div class="form-section">
+                <h2>Parental Genotypes</h2>
+                <div class="parent-grid">
+                    <!-- Parent 1 Column -->
+                    <div>
+                        <h3>Parent 1</h3>
+                        <% for (const gene in poly_genes) { %>
+                            <div class="gene-input">
+                                <label for="parent1_<%= gene %>"><%= gene %></label>
+                                <select name="parent1_<%= gene %>" id="parent1_<%= gene %>">
+                                    <option value="AA">AA (Homozygous Dominant)</option>
+                                    <option value="Aa">Aa (Heterozygous)</option>
+                                    <option value="aa">aa (Homozygous Recessive)</option>
+                                </select>
+                            </div>
+                        <% } %>
+                        <div class="gene-input">
+                            <label for="parent1_MC1R">MC1R Gene</label>
+                            <select name="parent1_MC1R" id="parent1_MC1R">
+                                <% mc1r_genes.forEach(gene => { %>
+                                    <option value="<%= gene.genotype %>"><%= gene.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Parent 2 Column -->
+                    <div>
+                        <h3>Parent 2</h3>
+                         <% for (const gene in poly_genes) { %>
+                            <div class="gene-input">
+                                <label for="parent2_<%= gene %>"><%= gene %></label>
+                                <select name="parent2_<%= gene %>" id="parent2_<%= gene %>">
+                                    <option value="AA">AA (Homozygous Dominant)</option>
+                                    <option value="Aa">Aa (Heterozygous)</option>
+                                    <option value="aa">aa (Homozygous Recessive)</option>
+                                </select>
+                            </div>
+                        <% } %>
+                        <div class="gene-input">
+                            <label for="parent2_MC1R">MC1R Gene</label>
+                            <select name="parent2_MC1R" id="parent2_MC1R">
+                                <% mc1r_genes.forEach(gene => { %>
+                                    <option value="<%= gene.genotype %>"><%= gene.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Environmental factors are removed for this view to focus on the genetic distribution -->
+            <button type="submit">Run Simulation (x100 Offspring)</button>
+        </form>
+
+        <% if (simulationResult) { %>
+            <div class="result-section">
+                <h2>Simulation Results: Distribution of Phenotypes</h2>
+                <canvas id="phenotypeChart"></canvas>
+            </div>
+            <script>
+                const ctx = document.getElementById('phenotypeChart');
+                // Use EJS to safely inject the server data into JavaScript
+                const chartData = <%- JSON.stringify(simulationResult.frequency) %>;
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'Number of Offspring (out of 100)',
+                            data: chartData.counts,
+                            backgroundColor: 'rgba(0, 123, 255, 0.5)',
+                            borderColor: 'rgba(0, 123, 255, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Frequency' }
+                            },
+                            x: {
+                                title: { display: true, text: 'Phenotype' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            </script>
+        <% } %>
+    </div>
+</body>
+</html>
